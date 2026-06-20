@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { StoreList } from "@/components/store/store-list";
 import { getStores } from "@/features/store/server-api";
+import type { StoreListItem } from "@/features/store/types";
 import { ApiError } from "@/lib/fetcher";
 
 export default async function StoresPage() {
@@ -12,7 +13,7 @@ export default async function StoresPage() {
     redirect("/login");
   }
 
-  let stores = [];
+  let stores: StoreListItem[] = [];
   let errorMessage = "";
 
   try {
