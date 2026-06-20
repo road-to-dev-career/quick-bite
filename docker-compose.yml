@@ -1,0 +1,66 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8080
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+      - localstack
+
+  db:
+    image: mysql:8.0
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3306:3306"
+    volumes:
+      - quickbite_db_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+  localstack:
+    image: localstack/localstack:4.6
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3
+      AWS_DEFAULT_REGION: ap-northeast-1
+    volumes:
+      - quickbite_localstack_data:/var/lib/localstack
+
+  localstack-init:
+    image: amazon/aws-cli:2.28.17
+    depends_on:
+      - localstack
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: ap-northeast-1
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        until aws --endpoint-url=http://localstack:4566 s3api create-bucket --bucket quickbite-assets --create-bucket-configuration LocationConstraint=ap-northeast-1 >/dev/null 2>&1 || aws --endpoint-url=http://localstack:4566 s3api head-bucket --bucket quickbite-assets >/dev/null 2>&1; do
+          sleep 2
+        done
+
+volumes:
+  quickbite_db_data:
+  quickbite_localstack_data:
