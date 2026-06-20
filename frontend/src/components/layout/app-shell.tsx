@@ -93,7 +93,7 @@ export function AppShell({ children }: AppShellProps) {
             <Link href="/orders" style={navLinkStyle}>
               注文履歴
             </Link>
-            <Link href="/store/orders" style={navLinkStyle}>
+            <Link href="/store" style={navLinkStyle}>
               店舗
             </Link>
             <Link href="/courier/orders" style={navLinkStyle}>
